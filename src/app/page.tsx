@@ -72,29 +72,29 @@ export default function Home() {
 
   // Calculate section text opacities and slide-up Y offsets based on the frameIndex
 
-  // Section 1 (Home): Visible at start, fades out slowly by frame 110
-  const opacity1 = useTransform(frameIndex, [1, 70, 110], [1, 1, 0]);
-  const y1 = useTransform(frameIndex, [1, 70, 110], [0, 0, -20]);
+  // Section 1 (Home): Visible at start, fades out slowly as we move to Section 2
+  const opacity1 = useTransform(frameIndex, [1, 15, 65], [1, 1, 0]);
+  const y1 = useTransform(frameIndex, [1, 45, 65], [0, 0, -20]);
 
-  // Section 2 (Expertise): Fades in by 115, stays fully visible until 170, fades out slowly by 195
-  const opacity2 = useTransform(frameIndex, [80, 115, 170, 195], [0, 1, 1, 0]);
-  const y2 = useTransform(frameIndex, [80, 115, 170, 195], [20, 0, 0, -20]);
+  // Section 2 (Expertise): Fades in between 55-70, fully visible around scroll target ~82, fades out slowly between 125-145 (90 frame span, 55 active)
+  const opacity2 = useTransform(frameIndex, [55, 70, 125, 145], [0, 1, 1, 0]);
+  const y2 = useTransform(frameIndex, [55, 70, 125, 145], [20, 0, 0, -20]);
 
-  // Section 3 (Brands): Fades in by 195, stays fully visible until 232, fades out slowly by 245
-  const opacity3 = useTransform(frameIndex, [165, 195, 232, 245], [0, 1, 1, 0]);
-  const y3 = useTransform(frameIndex, [165, 195, 232, 245], [20, 0, 0, -20]);
+  // Section 3 (Brands): Fades in between 130-145, fully visible around scroll target ~157, fades out slowly between 200-220 (90 frame span, 55 active, matches Section 2 proportions)
+  const opacity3 = useTransform(frameIndex, [130, 140, 215, 220], [0, 1, 1, 0]);
+  const y3 = useTransform(frameIndex, [130, 140, 215, 220], [20, 0, 0, -20]);
 
-  // Section 4 (Contacts): Fades in by 242, stays fully visible
-  const opacity4 = useTransform(frameIndex, [228, 242, 250], [0, 1, 1]);
-  const y4 = useTransform(frameIndex, [228, 242, 250], [20, 0, 0]);
+  // Section 4 (Contacts): Fades in between 205-220, fully visible around scroll target ~212, stays fully visible
+  const opacity4 = useTransform(frameIndex, [205, 220, 250], [0, 1, 1]);
+  const y4 = useTransform(frameIndex, [205, 220, 250], [20, 0, 0]);
 
-  // Determine active section for nav highlighting
+  // Determine active section for nav highlighting, perfectly aligned with fade-in points and scroll targets
   useEffect(() => {
-    if (currentFrame < 70) {
+    if (currentFrame < 60) {
       setActiveSection(0);
-    } else if (currentFrame >= 70 && currentFrame < 165) {
+    } else if (currentFrame >= 60 && currentFrame < 140) {
       setActiveSection(1);
-    } else if (currentFrame >= 165 && currentFrame < 225) {
+    } else if (currentFrame >= 140 && currentFrame < 210) {
       setActiveSection(2);
     } else {
       setActiveSection(3);
@@ -183,8 +183,8 @@ export default function Home() {
     e.preventDefault();
     const { name, email, message } = formData;
 
-    // Construct and fire mailto URL to a@avaev.com
-    const mailtoUrl = `mailto:a@avaev.com?subject=${encodeURIComponent(
+    // Construct and fire mailto URL to zenithaquauae@gmail.com
+    const mailtoUrl = `mailto:zenithaquauae@gmail.com?subject=${encodeURIComponent(
       `Zenith Aqua Allocation Inquiry - ${name}`
     )}&body=${encodeURIComponent(
       `Name: ${name}\nEmail: ${email}\n\nInquiry:\n${message}\n\n---\nSent via Zenith Aqua landing portal.`
@@ -204,6 +204,19 @@ export default function Home() {
     setImages(loadedImages);
     setIsDesktop(desktop);
   };
+
+  // Reset scroll to top on initial page load after preloader completes
+  useEffect(() => {
+    if (images) {
+      if (typeof window !== "undefined") {
+        if ('scrollRestoration' in window.history) {
+          window.history.scrollRestoration = 'manual';
+        }
+        window.scrollTo(0, 0);
+        setCurrentFrame(1);
+      }
+    }
+  }, [images]);
 
   if (!images) {
     return <Preloader onComplete={handlePreloadComplete} />;
@@ -371,7 +384,7 @@ export default function Home() {
         <div className="sticky top-0 h-screen w-full flex items-center justify-center px-8 md:px-16 pointer-events-none">
           <motion.div
             style={{ opacity: opacity3, y: y3 }}
-            className="w-full max-w-6xl mx-auto pointer-events-auto flex flex-col gap-6 md:gap-8"
+            className="w-full max-w-6xl mx-auto pointer-events-auto flex flex-col gap-4 sm:gap-6 md:gap-8"
           >
             <div>
               <span className="font-mono text-[9px] tracking-[0.4em] text-neutral-500 uppercase mb-2 block">
@@ -383,7 +396,7 @@ export default function Home() {
             </div>
 
             {/* 4 Brand glassmorphism cards */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 w-full">
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6 w-full">
               {[
                 {
                   name: "Ararat Springs",
@@ -392,15 +405,15 @@ export default function Home() {
                   icon: "01",
                 },
                 {
-                  name: "Hajar Aura",
-                  origin: "UAE",
-                  desc: "Extracted from ancient subterranean aquifers beneath the Hajar range. A pristine, light mineral drinking profile.",
+                  name: "Beypazari Mineral Water",
+                  origin: "TURKEY",
+                  desc: "Beypazari Mineral Water 200 Ml X 6 Bottle – Premium Turkish Sparkling Mineral Water Naturally Carbonated And Rich In Minerals, Perfect For Refreshment Or Digestion",
                   icon: "02",
                 },
                 {
-                  name: "Taurus Glacier",
-                  origin: "TURKEY",
-                  desc: "Glacier-filtered runoff collected in high-altitude basins. Exceptionally soft drinking water with natural pH balance.",
+                  name: "Jermuk mineral water",
+                  origin: "ARMENIA",
+                  desc: "Jermuk mineral water is a prized Armenian treasure, celebrated for its unique volcanic origin and naturally balanced composition of essential minerals like calcium, magnesium, and bicarbonates.",
                   icon: "03",
                 },
                 {
@@ -412,16 +425,16 @@ export default function Home() {
               ].map((brand) => (
                 <div
                   key={brand.name}
-                  className="glass-panel aspect-[3/4] p-6 flex flex-col justify-between relative overflow-hidden group hover:border-gold/30 transition-all duration-500"
+                  className="glass-panel p-3.5 sm:p-6 flex flex-col justify-between relative overflow-hidden group hover:border-gold/30 transition-all duration-500 aspect-auto sm:aspect-[3/4] min-h-[220px] sm:min-h-0"
                 >
                   {/* Photo Placeholder / Video Embed */}
-                  <div className="w-full h-28 bg-[#09090a]/80 relative overflow-hidden border border-white/[0.04] mb-3 flex items-center justify-center">
+                  <div className="w-full h-20 sm:h-28 bg-[#09090a]/80 relative overflow-hidden border border-white/[0.04] mb-2 sm:mb-3 flex items-center justify-center">
                     {brand.icon === "01" ? (
                       <AraratVideo />
                     ) : brand.icon === "02" ? (
                       <>
                         <img
-                          src="/1.png"
+                          src="/1.jpg"
                           alt={brand.name}
                           className="absolute inset-0 w-full h-full object-cover opacity-85 mix-blend-luminosity group-hover:mix-blend-normal group-hover:opacity-100 transition-all duration-500"
                         />
@@ -430,7 +443,7 @@ export default function Home() {
                     ) : brand.icon === "03" ? (
                       <>
                         <img
-                          src="/2.png"
+                          src="/2.jpg"
                           alt={brand.name}
                           className="absolute inset-0 w-full h-full object-cover opacity-85 mix-blend-luminosity group-hover:mix-blend-normal group-hover:opacity-100 transition-all duration-500"
                         />
@@ -451,13 +464,13 @@ export default function Home() {
 
                   {/* Title and details */}
                   <div className="flex-1 flex flex-col justify-start">
-                    <h4 className="font-serif text-base text-neutral-100 group-hover:text-gold transition-colors duration-300 uppercase tracking-wider">
+                    <h4 className="font-serif text-xs sm:text-base text-neutral-100 group-hover:text-gold transition-colors duration-300 uppercase tracking-wider">
                       {brand.name}
                     </h4>
-                    <span className="font-mono text-[8px] tracking-[0.2em] text-neutral-500 uppercase mt-1">
+                    <span className="font-mono text-[7px] sm:text-[8px] tracking-[0.2em] text-neutral-500 uppercase mt-0.5 sm:mt-1">
                       ORIGIN: {brand.origin}
                     </span>
-                    <p className="font-sans text-[11px] text-neutral-400 font-light mt-3 leading-relaxed">
+                    <p className="font-sans text-[9px] sm:text-[11px] text-neutral-400 font-light mt-1.5 sm:mt-3 leading-relaxed line-clamp-3 sm:line-clamp-none">
                       {brand.desc}
                     </p>
                   </div>
@@ -485,111 +498,135 @@ export default function Home() {
             style={{ opacity: opacity4, y: y4 }}
             className="w-full max-w-5xl mx-auto pointer-events-auto"
           >
-            <div className="grid grid-cols-1 md:grid-cols-12 gap-12 md:gap-16 items-start">
+            <div className="grid grid-cols-1 md:grid-cols-12 gap-6 md:gap-16 items-start">
               {/* Left Column - Contact Form */}
-              <div className="md:col-span-7 flex flex-col gap-6">
-                <div>
-                  <span className="font-mono text-[9px] tracking-[0.4em] text-neutral-500 uppercase mb-2 block">
-                    Inquire
-                  </span>
-                  <h2 className="font-serif text-2xl md:text-3xl font-light text-gold uppercase tracking-wider">
-                    Secure Allocations
-                  </h2>
+              <div className="md:col-span-7 glass-panel p-5 sm:p-8 md:p-10 relative overflow-hidden group hover:border-gold/30 transition-all duration-500 w-full pointer-events-auto">
+                {/* Versace-style ornamental geometric border pattern (Pure CSS/HTML) */}
+                <div className="absolute inset-0 pointer-events-none m-1.5 border border-gold/10 group-hover:border-gold/25 transition-colors duration-500">
+                  <div className="absolute inset-0 border border-gold/5 m-0.5" />
+                  {/* Corners */}
+                  <div className="absolute top-0 left-0 w-2 h-2 border-t border-l border-gold/40 group-hover:border-gold transition-colors duration-500" />
+                  <div className="absolute top-0 right-0 w-2 h-2 border-t border-r border-gold/40 group-hover:border-gold transition-colors duration-500" />
+                  <div className="absolute bottom-0 left-0 w-2 h-2 border-b border-l border-gold/40 group-hover:border-gold transition-colors duration-500" />
+                  <div className="absolute bottom-0 right-0 w-2 h-2 border-b border-r border-gold/40 group-hover:border-gold transition-colors duration-500" />
                 </div>
 
-                {submitted ? (
-                  <motion.div
-                    initial={{ opacity: 0, y: 10 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    className="glass-panel p-8 brutalist-border flex flex-col items-center justify-center text-center gap-4"
-                  >
-                    <div className="w-10 h-10 rounded-full border border-gold/30 flex items-center justify-center text-gold font-serif text-lg">
-                      ✓
-                    </div>
-                    <div>
-                      <h4 className="font-serif text-gold text-lg uppercase tracking-wider mb-2">Inquiry Prepared</h4>
-                      <p className="font-sans text-xs text-neutral-400 leading-relaxed max-w-sm">
-                        Your allocation request is prepared. Your default mail application has been prompted to send this to <span className="text-neutral-200 font-mono">a@avaev.com</span>. Please click send in your email client.
-                      </p>
-                    </div>
-                  </motion.div>
-                ) : (
-                  <form className="flex flex-col gap-5 w-full" onSubmit={handleSubmit}>
-                    <div className="relative">
-                      <input
-                        type="text"
-                        placeholder="Name"
-                        value={formData.name}
-                        onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                        className="bg-transparent border-b border-neutral-800 focus:border-gold px-0 py-3 text-sm font-sans tracking-wide outline-none text-neutral-200 transition-colors w-full"
-                        required
-                      />
-                    </div>
+                <div className="relative z-10 flex flex-col gap-5 sm:gap-6">
+                  <div>
+                    <span className="font-mono text-[9px] tracking-[0.4em] text-neutral-500 uppercase mb-2 block">
+                      Inquire
+                    </span>
+                    <h2 className="font-serif text-2xl md:text-3xl font-light text-gold uppercase tracking-wider">
+                      Secure Allocations
+                    </h2>
+                  </div>
 
-                    <div className="relative">
-                      <input
-                        type="email"
-                        placeholder="Email Address"
-                        value={formData.email}
-                        onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                        className="bg-transparent border-b border-neutral-800 focus:border-gold px-0 py-3 text-sm font-sans tracking-wide outline-none text-neutral-200 transition-colors w-full"
-                        required
-                      />
-                    </div>
-
-                    <div className="relative">
-                      <textarea
-                        placeholder="Message"
-                        rows={3}
-                        value={formData.message}
-                        onChange={(e) => setFormData({ ...formData, message: e.target.value })}
-                        className="bg-transparent border-b border-neutral-800 focus:border-gold px-0 py-3 text-sm font-sans tracking-wide outline-none text-neutral-200 transition-colors w-full resize-none"
-                        required
-                      />
-                    </div>
-
-                    <button
-                      type="submit"
-                      className="mt-4 w-full md:w-auto self-start px-8 py-3.5 bg-neutral-900/60 backdrop-blur-sm border border-neutral-800 hover:border-gold hover:bg-[#E9C176] hover:text-[#030303] text-neutral-300 font-sans uppercase tracking-[0.2em] text-xs transition-all duration-300 cursor-pointer"
+                  {submitted ? (
+                    <motion.div
+                      initial={{ opacity: 0, y: 10 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      className="glass-panel p-8 brutalist-border flex flex-col items-center justify-center text-center gap-4"
                     >
-                      Submit Inquiries
-                    </button>
-                  </form>
-                )}
+                      <div className="w-10 h-10 rounded-full border border-gold/30 flex items-center justify-center text-gold font-serif text-lg">
+                        ✓
+                      </div>
+                      <div>
+                        <h4 className="font-serif text-gold text-lg uppercase tracking-wider mb-2">Inquiry Prepared</h4>
+                        <p className="font-sans text-xs text-neutral-400 leading-relaxed max-w-sm">
+                          Your allocation request is prepared. Your default mail application has been prompted to send this to <span className="text-neutral-200 font-mono">a@avaev.com</span>. Please click send in your email client.
+                        </p>
+                      </div>
+                    </motion.div>
+                  ) : (
+                    <form className="flex flex-col gap-4 sm:gap-5 w-full" onSubmit={handleSubmit}>
+                      <div className="relative">
+                        <input
+                          type="text"
+                          placeholder="Name"
+                          value={formData.name}
+                          onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                          className="bg-transparent border-b border-neutral-800 focus:border-gold px-0 py-2.5 text-xs sm:text-sm font-sans tracking-wide outline-none text-neutral-200 transition-colors w-full"
+                          required
+                        />
+                      </div>
+
+                      <div className="relative">
+                        <input
+                          type="email"
+                          placeholder="Email Address"
+                          value={formData.email}
+                          onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                          className="bg-transparent border-b border-neutral-800 focus:border-gold px-0 py-2.5 text-xs sm:text-sm font-sans tracking-wide outline-none text-neutral-200 transition-colors w-full"
+                          required
+                        />
+                      </div>
+
+                      <div className="relative">
+                        <textarea
+                          placeholder="Message"
+                          rows={3}
+                          value={formData.message}
+                          onChange={(e) => setFormData({ ...formData, message: e.target.value })}
+                          className="bg-transparent border-b border-neutral-800 focus:border-gold px-0 py-2.5 text-xs sm:text-sm font-sans tracking-wide outline-none text-neutral-200 transition-colors w-full resize-none"
+                          required
+                        />
+                      </div>
+
+                      <button
+                        type="submit"
+                        className="mt-3 w-full md:w-auto self-start px-6 sm:px-8 py-3 bg-neutral-900/60 backdrop-blur-sm border border-neutral-800 hover:border-gold hover:bg-[#E9C176] hover:text-[#030303] text-neutral-300 font-sans uppercase tracking-[0.2em] text-xs transition-all duration-300 cursor-pointer"
+                      >
+                        Submit Inquiries
+                      </button>
+                    </form>
+                  )}
+                </div>
               </div>
 
               {/* Right Column - Corporate Info */}
-              <div className="md:col-span-5 flex flex-col gap-8 md:pl-6">
-                <div>
-                  <span className="font-mono text-[9px] tracking-[0.4em] text-gold uppercase mb-2 block">
-                    Headquarters
-                  </span>
-                  <div className="font-serif text-xl text-neutral-200 italic leading-loose flex flex-col gap-1">
-                    <span className="font-bold">ZenithAqua LLC</span>
-                    <span className="font-bold">Dubai, Business Bay</span>
-                    <span className="font-bold">Burlington Tower, Office 3504</span>
-                  </div>
+              <div className="md:col-span-5 glass-panel p-5 sm:p-8 md:p-10 relative overflow-hidden group hover:border-gold/30 transition-all duration-500 w-full pointer-events-auto">
+                {/* Versace-style ornamental geometric border pattern (Pure CSS/HTML) */}
+                <div className="absolute inset-0 pointer-events-none m-1.5 border border-gold/10 group-hover:border-gold/25 transition-colors duration-500">
+                  <div className="absolute inset-0 border border-gold/5 m-0.5" />
+                  {/* Corners */}
+                  <div className="absolute top-0 left-0 w-2 h-2 border-t border-l border-gold/40 group-hover:border-gold transition-colors duration-500" />
+                  <div className="absolute top-0 right-0 w-2 h-2 border-t border-r border-gold/40 group-hover:border-gold transition-colors duration-500" />
+                  <div className="absolute bottom-0 left-0 w-2 h-2 border-b border-l border-gold/40 group-hover:border-gold transition-colors duration-500" />
+                  <div className="absolute bottom-0 right-0 w-2 h-2 border-b border-r border-gold/40 group-hover:border-gold transition-colors duration-500" />
                 </div>
 
-                <div className="flex flex-col gap-3 font-mono text-[10px] text-neutral-400 tracking-wider">
-                  <a
-                    href="tel:+971527468984"
-                    className="flex items-center gap-3 hover:text-gold transition-colors"
-                  >
-                    <Phone className="w-3.5 h-3.5 text-neutral-600" />
-                    +971 (52) 746-8984
-                  </a>
-                  <a
-                    href="mailto:a@avaev.com"
-                    className="flex items-center gap-3 hover:text-gold transition-colors"
-                  >
-                    <Mail className="w-3.5 h-3.5 text-neutral-600" />
-                    a@avaev.com
-                  </a>
-                  <span className="flex items-center gap-3">
-                    <ShieldCheck className="w-3.5 h-3.5 text-neutral-600" />
-                    Certified Mineral Spring Operations
-                  </span>
+                <div className="relative z-10 flex flex-col gap-6 sm:gap-8">
+                  <div>
+                    <span className="font-mono text-[9px] tracking-[0.4em] text-gold uppercase mb-2 block">
+                      Headquarters
+                    </span>
+                    <div className="font-serif text-lg sm:text-xl text-neutral-200 italic leading-loose flex flex-col gap-1">
+                      <span className="font-bold">ZenithAqua L.L.C.</span>
+                      <span className="font-bold">Dubai, Business Bay</span>
+                      <span className="font-bold">Burlington Tower, Office 3504</span>
+                    </div>
+                  </div>
+
+                  <div className="flex flex-col gap-3 font-mono text-[9px] sm:text-[10px] text-neutral-400 tracking-wider">
+                    <a
+                      href="tel:+971527468984"
+                      className="flex items-center gap-3 hover:text-gold transition-colors"
+                    >
+                      <Phone className="w-3.5 h-3.5 text-neutral-600" />
+                      +971 (52) 746-8984
+                    </a>
+                    <a
+                      href="mailto:zenithaquauae@gmail.com"
+                      className="flex items-center gap-3 hover:text-gold transition-colors"
+                    >
+                      <Mail className="w-3.5 h-3.5 text-neutral-600" />
+                      zenithaquauae@gmail.com
+                    </a>
+                    <span className="flex items-center gap-3">
+                      <ShieldCheck className="w-3.5 h-3.5 text-neutral-600" />
+                      Certified Mineral Spring Operations
+                    </span>
+                  </div>
                 </div>
               </div>
             </div>
