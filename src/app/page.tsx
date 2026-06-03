@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState, memo } from "react";
-import { motion, useScroll, useTransform, useMotionValueEvent } from "framer-motion";
-import { ArrowRight, Mail, MapPin, Phone, ArrowUpRight, ShieldCheck, Waves, Globe, Volume2, VolumeX } from "lucide-react";
+import { motion, useScroll, useTransform, useMotionValueEvent, AnimatePresence } from "framer-motion";
+import { ArrowRight, Mail, MapPin, Phone, ArrowUpRight, ShieldCheck, Waves, Globe, Volume2, VolumeX, ChevronLeft, ChevronRight } from "lucide-react";
 import Preloader from "@/components/Preloader";
 import BackgroundCanvas from "@/components/BackgroundCanvas";
 
@@ -38,11 +38,89 @@ const LegacyVideo = memo(function LegacyVideo() {
   );
 });
 
+const slides = [
+  {
+    src: "/bottle_tr_1l.jpeg",
+    title: "Turkish Spring Water - 1.0L",
+    origin: "TURKEY",
+    shortDesc: "Naturally filtered premium spring water in standard dining size.",
+    longDesc: "Acquired from high-altitude pure springs in Turkey, this 1-liter bottle is the standard of elegance and hydration. The natural filtration process through rock strata delivers a balanced, fresh taste suitable for premium dining settings.",
+    formattedTitle: (
+      <>
+        Premium Turkish Spring Water in <span className="text-gold font-normal">1-liter</span> glass format.
+      </>
+    )
+  },
+  {
+    src: "/bottle_tr_05l.png",
+    title: "Turkish Mineral Sparkling - 0.5L",
+    origin: "TURKEY",
+    shortDesc: "Naturally carbonated mineral water rich in digestion-supporting elements.",
+    longDesc: "Sourced from the deep aquifers of Turkey, our 0.5-liter naturally carbonated mineral sparkling water features rich magnesium and calcium content, offering crisp digestion enhancement with balanced effervescence.",
+    formattedTitle: (
+      <>
+        Naturally carbonated Turkish Sparkling in <span className="text-gold font-normal">0.5-liter</span> glass format.
+      </>
+    )
+  },
+  {
+    src: "/bottle_am_1l.jpeg",
+    title: "Armenian Jermuk Reserve - 1.0L",
+    origin: "ARMENIA",
+    shortDesc: "Volcanic mineral water offering rich composition in large sharing format.",
+    longDesc: "Jermuk is Armenia's legendary volcanic mineral treasure. Sourced from hot spring fractures at high altitude, this 1-liter edition preserves its therapeutic bicarbonate-rich profile, ideal for pairing with rich gastronomic selections.",
+    formattedTitle: (
+      <>
+        Premium Armenian Jermuk volcanic reserve in <span className="text-gold font-normal">1-liter</span> format.
+      </>
+    )
+  },
+  {
+    src: "/bottle_am_05l.jpeg",
+    title: "Armenian Ararat Springs - 0.5L",
+    origin: "ARMENIA",
+    shortDesc: "High-altitude pure glacier meltwater with extremely low mineralization.",
+    longDesc: "Extracted from the pristine Ararat glacial springs, this 0.5-liter design encapsulates the ultra-pure, soft, and low-mineral glacier meltwater. Perfect for clearing the palate and tasting delicate cuisines.",
+    formattedTitle: (
+      <>
+        Pristine Armenian Ararat glacier springs in <span className="text-gold font-normal">0.5-liter</span> format.
+      </>
+    )
+  },
+  {
+    src: "/bottle_zenith.png",
+    title: "Zenith Legacy - 0.5L",
+    origin: "CIS / GLOBAL",
+    shortDesc: "Our gold-filtered premium flagship mineral asset.",
+    longDesc: "The pinnacle of the Zenith Aqua collection. This 0.5-liter limited reserve is filtered through gold-filament pathways, resulting in an exceptionally structured asset with a velvety mouthfeel meant for elite collectors.",
+    formattedTitle: (
+      <>
+        Flagship Zenith Legacy gold-filtered reserve in <span className="text-gold font-normal">0.5-liter</span> format.
+      </>
+    )
+  }
+];
+
 export default function Home() {
   const [images, setImages] = useState<HTMLImageElement[] | null>(null);
   const [isDesktop, setIsDesktop] = useState(true);
   const [currentFrame, setCurrentFrame] = useState(1);
   const [activeSection, setActiveSection] = useState(0);
+  const [carouselIndex, setCarouselIndex] = useState(0);
+  const [isExpanded, setIsExpanded] = useState(false);
+
+  const nextSlide = () => {
+    setIsExpanded(false);
+    setCarouselIndex((prev) => (prev === slides.length - 1 ? 0 : prev + 1));
+  };
+  const prevSlide = () => {
+    setIsExpanded(false);
+    setCarouselIndex((prev) => (prev === 0 ? slides.length - 1 : prev - 1));
+  };
+  const setSlideIndex = (idx: number) => {
+    setIsExpanded(false);
+    setCarouselIndex(idx);
+  };
 
   // Form State
   const [formData, setFormData] = useState({ name: "", email: "", message: "" });
@@ -61,8 +139,8 @@ export default function Home() {
   // Section 4 (Contacts) is reached at Frame 250 (100% scroll)
   const frameIndex = useTransform(
     scrollYProgress,
-    [0, 0.35, 0.7, 1],
-    [1, 120, 200, 250]
+    [0, 0.23, 0.49, 0.75, 1],
+    [1, 85, 145, 210, 250]
   );
 
   // Update current frame state on scroll
@@ -73,31 +151,37 @@ export default function Home() {
   // Calculate section text opacities and slide-up Y offsets based on the frameIndex
 
   // Section 1 (Home): Visible at start, fades out slowly as we move to Section 2
-  const opacity1 = useTransform(frameIndex, [1, 15, 65], [1, 1, 0]);
-  const y1 = useTransform(frameIndex, [1, 45, 65], [0, 0, -20]);
+  const opacity1 = useTransform(frameIndex, [1, 15, 55], [1, 1, 0]);
+  const y1 = useTransform(frameIndex, [1, 35, 55], [0, 0, -20]);
 
-  // Section 2 (Expertise): Fades in between 55-70, fully visible around scroll target ~82, fades out slowly between 125-145 (90 frame span, 55 active)
-  const opacity2 = useTransform(frameIndex, [55, 70, 125, 145], [0, 1, 1, 0]);
-  const y2 = useTransform(frameIndex, [55, 70, 125, 145], [20, 0, 0, -20]);
+  // Section 2 (Expertise): Fades in between 45-60, fully visible around scroll target ~85, fades out slowly between 105-120
+  const opacity2 = useTransform(frameIndex, [45, 60, 105, 120], [0, 1, 1, 0]);
+  const y2 = useTransform(frameIndex, [45, 60, 105, 120], [20, 0, 0, -20]);
 
-  // Section 3 (Brands): Fades in between 130-145, fully visible around scroll target ~157, fades out slowly between 200-220 (90 frame span, 55 active, matches Section 2 proportions)
-  const opacity3 = useTransform(frameIndex, [130, 140, 215, 220], [0, 1, 1, 0]);
-  const y3 = useTransform(frameIndex, [130, 140, 215, 220], [20, 0, 0, -20]);
+  // Section 3 (Brands): Fades in between 110-125, fully visible around scroll target ~145, fades out slowly between 170-185
+  const opacity3 = useTransform(frameIndex, [110, 125, 170, 185], [0, 1, 1, 0]);
+  const y3 = useTransform(frameIndex, [110, 125, 170, 185], [20, 0, 0, -20]);
 
-  // Section 4 (Contacts): Fades in between 205-220, fully visible around scroll target ~212, stays fully visible
-  const opacity4 = useTransform(frameIndex, [205, 220, 250], [0, 1, 1]);
-  const y4 = useTransform(frameIndex, [205, 220, 250], [20, 0, 0]);
+  // Section 4 (Bottle Types): Fades in between 175-190, fully visible around scroll target ~210, fades out slowly between 225-235
+  const opacityBottle = useTransform(frameIndex, [175, 190, 225, 235], [0, 1, 1, 0]);
+  const yBottle = useTransform(frameIndex, [175, 190, 225, 235], [20, 0, 0, -20]);
+
+  // Section 5 (Contacts): Fades in between 225-240, fully visible around scroll target ~250, stays fully visible
+  const opacity4 = useTransform(frameIndex, [225, 240, 250], [0, 1, 1]);
+  const y4 = useTransform(frameIndex, [225, 240, 250], [20, 0, 0]);
 
   // Determine active section for nav highlighting, perfectly aligned with fade-in points and scroll targets
   useEffect(() => {
     if (currentFrame < 60) {
       setActiveSection(0);
-    } else if (currentFrame >= 60 && currentFrame < 140) {
+    } else if (currentFrame >= 60 && currentFrame < 120) {
       setActiveSection(1);
-    } else if (currentFrame >= 140 && currentFrame < 210) {
+    } else if (currentFrame >= 120 && currentFrame < 185) {
       setActiveSection(2);
-    } else {
+    } else if (currentFrame >= 185 && currentFrame < 235) {
       setActiveSection(3);
+    } else {
+      setActiveSection(4);
     }
   }, [currentFrame]);
 
@@ -151,7 +235,8 @@ export default function Home() {
     let targetScroll = 0;
     if (sectionIdx === 1) targetScroll = vh * 1.05; // Expertise
     else if (sectionIdx === 2) targetScroll = vh * 2.25; // Brands
-    else if (sectionIdx === 3) targetScroll = vh * 3.4; // Contacts
+    else if (sectionIdx === 3) targetScroll = vh * 3.45; // Bottle Types
+    else if (sectionIdx === 4) targetScroll = vh * 4.6; // Contacts
 
     window.scrollTo({
       top: targetScroll,
@@ -248,7 +333,8 @@ export default function Home() {
               { name: "Home", index: 0 },
               { name: "Expertise", index: 1 },
               { name: "Our Brands", index: 2 },
-              { name: "Contact", index: 3 },
+              { name: "Bottle Types", index: 3 },
+              { name: "Contact", index: 4 },
             ].map((item) => (
               <button
                 key={item.index}
@@ -491,7 +577,176 @@ export default function Home() {
         </div>
       </div>
 
-      {/* Section 4: Contacts */}
+      {/* Section 4: Bottle Types */}
+      <div className="h-[120vh] relative w-full">
+        <div className="sticky top-0 h-screen w-full flex items-center justify-center px-8 md:px-16 pointer-events-none">
+          <motion.div
+            style={{ opacity: opacityBottle, y: yBottle }}
+            className="w-full max-w-5xl mx-auto pointer-events-auto flex flex-col gap-8 md:gap-12"
+          >
+            {/* 16:5 Carousel with Versace border styling */}
+            <div className="w-full aspect-[8/5] md:aspect-[16/5] glass-panel relative overflow-hidden brutalist-border group">
+              {/* Carousel Images Wrapper */}
+              <div className="absolute inset-0 w-full h-full flex transition-transform duration-700 ease-in-out"
+                style={{ transform: `translateX(-${carouselIndex * 100}%)` }}>
+                {slides.map((slide, idx) => (
+                  <div key={idx} className="w-full h-full flex-shrink-0 relative overflow-hidden">
+                    <img
+                      src={slide.src}
+                      alt={slide.title}
+                      onClick={() => setIsExpanded(true)}
+                      className="absolute inset-0 h-full transition-all duration-700 cursor-zoom-in bottle-carousel-img opacity-80 mix-blend-luminosity hover:mix-blend-normal hover:opacity-100"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/10 to-black/35 pointer-events-none" />
+
+                    {/* Visual Slide Info HUD */}
+                    <div className="absolute bottom-6 left-8 z-20 flex flex-col gap-1 max-w-sm pointer-events-none text-left">
+                      <span className="font-mono text-[8px] tracking-[0.35em] text-gold uppercase">
+                        ORIGIN: {slide.origin}
+                      </span>
+                      <h3 className="font-serif text-lg md:text-xl text-neutral-100 uppercase tracking-wide">
+                        {slide.title}
+                      </h3>
+                      <p className="font-sans text-[10px] text-neutral-400 font-light leading-relaxed">
+                        {slide.shortDesc}
+                      </p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              {/* Versace-style ornamental geometric border pattern (Pure CSS/HTML) */}
+              <div className="absolute inset-0 pointer-events-none m-1.5 border border-gold/10 group-hover:border-gold/25 transition-all duration-500 z-20">
+                <div className="absolute inset-0 border border-gold/5 m-0.5" />
+                {/* Corners */}
+                <div className="absolute top-0 left-0 w-2 h-2 border-t border-l border-gold/40 group-hover:border-gold transition-colors duration-500" />
+                <div className="absolute top-0 right-0 w-2 h-2 border-t border-r border-gold/40 group-hover:border-gold transition-colors duration-500" />
+                <div className="absolute bottom-0 left-0 w-2 h-2 border-b border-l border-gold/40 group-hover:border-gold transition-colors duration-500" />
+                <div className="absolute bottom-0 right-0 w-2 h-2 border-b border-r border-gold/40 group-hover:border-gold transition-colors duration-500" />
+              </div>
+
+              {/* Navigation Controls */}
+              <button
+                onClick={(e) => {
+                  e.stopPropagation();
+                  prevSlide();
+                }}
+                className="absolute left-4 top-1/2 -translate-y-1/2 z-30 w-8 h-8 flex items-center justify-center rounded-full glass-panel border border-white/5 text-neutral-400 hover:text-gold hover:border-gold/30 transition-all duration-300 pointer-events-auto"
+                title="Previous Slide"
+              >
+                <ChevronLeft className="w-4 h-4" />
+              </button>
+              <button
+                onClick={(e) => {
+                  e.stopPropagation();
+                  nextSlide();
+                }}
+                className="absolute right-4 top-1/2 -translate-y-1/2 z-30 w-8 h-8 flex items-center justify-center rounded-full glass-panel border border-white/5 text-neutral-400 hover:text-gold hover:border-gold/30 transition-all duration-300 pointer-events-auto"
+                title="Next Slide"
+              >
+                <ChevronRight className="w-4 h-4" />
+              </button>
+
+              {/* Carousel Indicators / Dot Navigation */}
+              <div className="absolute bottom-4 right-8 z-30 flex items-center gap-2 pointer-events-auto">
+                {slides.map((_, idx) => (
+                  <button
+                    key={idx}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setSlideIndex(idx);
+                    }}
+                    className={`w-1.5 h-1.5 rounded-full transition-all duration-300 ${carouselIndex === idx ? "bg-gold scale-125" : "bg-neutral-600 hover:bg-neutral-400"
+                      }`}
+                  />
+                ))}
+              </div>
+            </div>
+
+            {/* Editorial copy below the carousel, matching Section 2 proportions, dynamically bound to active slide */}
+            <motion.div
+              key={carouselIndex}
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.4 }}
+              className="flex flex-col items-start max-w-3xl"
+            >
+              <span className="font-mono text-[9px] tracking-[0.4em] text-gold uppercase mb-3 flex items-center gap-2">
+                <Waves className="w-3 h-3" /> Bottle Types / {slides[carouselIndex].origin}
+              </span>
+              <h2 className="font-serif text-2xl md:text-4xl font-light text-neutral-100 leading-snug uppercase tracking-wide min-h-[64px] md:min-h-[96px]">
+                {slides[carouselIndex].formattedTitle}
+              </h2>
+              <p className="font-sans text-xs md:text-sm text-neutral-400 font-light leading-relaxed mt-6 min-h-[60px]">
+                {slides[carouselIndex].longDesc}
+              </p>
+            </motion.div>
+
+            {/* Expanded Overlay Modal taking up half of the screen */}
+            <AnimatePresence>
+              {isExpanded && (
+                <motion.div
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  onClick={() => setIsExpanded(false)}
+                  className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/90 backdrop-blur-md cursor-zoom-out pointer-events-auto"
+                >
+                  <motion.div
+                    initial={{ scale: 0.9, opacity: 0 }}
+                    animate={{ scale: 1, opacity: 1 }}
+                    exit={{ scale: 0.9, opacity: 0 }}
+                    transition={{ type: "spring", damping: 25, stiffness: 180 }}
+                    onClick={(e) => e.stopPropagation()}
+                    className="relative w-[90vw] md:w-[50vw] h-[80vh] md:h-[65vh] glass-panel flex flex-col items-center justify-center p-6 sm:p-12 border border-gold/20"
+                  >
+                    {/* Versace Border Pattern */}
+                    <div className="absolute inset-0 pointer-events-none m-2 border border-gold/20">
+                      <div className="absolute inset-0 border border-gold/5 m-0.5" />
+                      <div className="absolute top-0 left-0 w-3 h-3 border-t border-l border-gold" />
+                      <div className="absolute top-0 right-0 w-3 h-3 border-t border-r border-gold" />
+                      <div className="absolute bottom-0 left-0 w-3 h-3 border-b border-l border-gold" />
+                      <div className="absolute bottom-0 right-0 w-3 h-3 border-b border-r border-gold" />
+                    </div>
+
+                    {/* Clean Bottle Image */}
+                    <div className="w-full h-[75%] relative flex items-center justify-center overflow-hidden">
+                      <img
+                        src={slides[carouselIndex].src}
+                        alt={slides[carouselIndex].title}
+                        className="max-w-full max-h-full object-contain drop-shadow-[0_15px_35px_rgba(233,193,118,0.25)] select-none"
+                      />
+                    </div>
+
+                    {/* Info HUD */}
+                    <div className="w-full text-center flex flex-col gap-1 mt-4 z-10">
+                      <span className="font-mono text-[9px] tracking-[0.4em] text-gold uppercase">
+                        ORIGIN: {slides[carouselIndex].origin}
+                      </span>
+                      <h4 className="font-serif text-lg text-neutral-100 uppercase tracking-wider">
+                        {slides[carouselIndex].title}
+                      </h4>
+                      <p className="font-sans text-[11px] text-neutral-400 font-light leading-relaxed max-w-md mx-auto">
+                        {slides[carouselIndex].shortDesc}
+                      </p>
+                    </div>
+
+                    {/* Close Button */}
+                    <button
+                      onClick={() => setIsExpanded(false)}
+                      className="absolute top-4 right-4 text-neutral-400 hover:text-gold transition-colors font-mono text-[9px] uppercase tracking-widest cursor-pointer px-2.5 py-1.5 bg-neutral-900 border border-white/5"
+                    >
+                      Close
+                    </button>
+                  </motion.div>
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </motion.div>
+        </div>
+      </div>
+
+      {/* Section 5: Contacts */}
       <div className="h-screen relative w-full">
         <div className="sticky top-0 h-screen w-full flex items-center justify-center px-8 md:px-16 pointer-events-none">
           <motion.div
